@@ -576,22 +576,58 @@ function mountShell(): void {
     <header class="rea-header">
       <div class="rea-header-inner">
         <div class="rea-brand">
-          <a href="#sec-3d-stage" class="rea-logo">REA · Rehearsal</a>
-          <span class="rea-tagline">3D Spatial Floorplan & 10,000-Store Reverse Engineering</span>
+          <a href="#sec-3d-stage" class="rea-logo" style="white-space:nowrap">REA · Rehearsal</a>
+          <span class="rea-tagline">3D Spatial Floorplan &amp; 10K Rehearsal</span>
         </div>
         <nav class="rea-nav" aria-label="Primary Sections">
-          <a href="#sec-3d-stage" class="rea-nav-link active">1. 3D Orbit & 10K Swarm</a>
-          <a href="#sec-10k-matrix" class="rea-nav-link">2. Live 10,000-Store Wafer</a>
-          <a href="#sec-setup" class="rea-nav-link">3. District Link & ROI</a>
-          <a href="#sec-simulator" class="rea-nav-link">4. Pre/Post & D3 Lab</a>
+          <a href="#sec-3d-stage" class="rea-nav-link active" style="white-space:nowrap">1. 3D Stage</a>
+          <a href="#sec-10k-matrix" class="rea-nav-link" style="white-space:nowrap">2. 10K Wafer</a>
+          <a href="#sec-setup" class="rea-nav-link" style="white-space:nowrap">3. District ROI</a>
+          <a href="#sec-simulator" class="rea-nav-link" style="white-space:nowrap">4. Before / After</a>
         </nav>
-        <div class="rea-header-actions">
-          <button type="button" class="rea-btn-outline" id="toggleViewModeBtn">📐 2D CAD Blueprint</button>
-          <button type="button" class="rea-btn-outline" id="headerExport3DBtn">📦 Export 3D / Snapshot</button>
-          <button type="button" class="rea-btn-solid" id="exportBtn">Export Spec (.txt)</button>
+        <div class="rea-header-actions" style="flex-wrap:nowrap">
+          <button type="button" class="rea-btn-outline" id="archLabBtn" style="white-space:nowrap">🧭 12/23 Lab</button>
+          <button type="button" class="rea-btn-outline" id="toggleViewModeBtn" style="white-space:nowrap">📐 2D CAD</button>
+          <button type="button" class="rea-btn-outline" id="headerExport3DBtn" style="white-space:nowrap">📦 Export 3D</button>
+          <button type="button" class="rea-btn-solid" id="exportBtn" style="white-space:nowrap">Export Spec</button>
         </div>
       </div>
     </header>
+
+    <!-- v2 EXECUTIVE ARCHITECTURE MODAL (12/23 Joint Study · L1/L2/L3 + Palantir 4 Principles) -->
+    <div class="rea-arch-modal hidden" id="archLabModal" role="dialog" aria-label="12/23 Agent Architecture & v2 Evolution">
+      <div class="rea-arch-dialog">
+        <div class="rea-arch-head">
+          <div>
+            <span class="rea-arch-kicker">12/23 연합 스터디 v2 · 만 개의 가게 아키텍처 해부</span>
+            <h2>맞히는 것에서 미리 열어 보는 것으로 · 4단 에이전트 운영체계</h2>
+          </div>
+          <button type="button" class="pgrun-exp-close" id="closeArchLabBtn" aria-label="Close Architecture Modal">✕</button>
+        </div>
+        <div class="rea-arch-grid">
+          <div class="rea-arch-card">
+            <span class="rea-arch-tag">L1 · AI 발산 구간</span>
+            <h3>500 설계 패밀리 × 20 위기 시나리오</h3>
+            <p>가게 설계자(블루팀)와 파산 설계자(레드팀)가 컨텍스트가 격리된 상태로 JSON 레이아웃 패치와 복합 위기(폭우·원두·경쟁점)를 3라운드 교차 생성합니다.</p>
+          </div>
+          <div class="rea-arch-card accent">
+            <span class="rea-arch-tag">L2 · 0원 결정론 코드 (oracle.ts)</span>
+            <h3>10,000 매장 × 36개월 · 0.3초 판정</h3>
+            <p>현금흐름 정산, M/M/c 대기열, 서울시 상권 22분기 홀드아웃 백테스트(±5%p)는 AI 암산 0%로 코드 고정. AI의 tests/ 수정 5건을 물리 차단했습니다.</p>
+          </div>
+          <div class="rea-arch-card">
+            <span class="rea-arch-tag">L3 · 사람 5초 경계 (Decision Cliff)</span>
+            <h3>단일 숫자 금지 → 하루 224잔 경계 &amp; 7일 실측</h3>
+            <p>100×100 전체 분포와 1위 설계를 뒤집는 임계점(일 224잔)만 상정합니다. 검토 빈도 ≠ 승인 조건 ≠ 실행 권한을 3단 분리해 사고 0건을 보장합니다.</p>
+          </div>
+          <div class="rea-arch-card">
+            <span class="rea-arch-tag">현장 도입 4원칙 &amp; v2 고도화</span>
+            <h3>5초 편익 Write-Back · v2 3D/버그 패치</h3>
+            <p>데이터 정리는 세금(Tax)이 아닌 입력자 5초 편익으로 환류합니다. v2에서는 유리 파사드·에스프레소 장비·펜던트 조명 3D와 라이브 버그 4건(KRW 단위·카테고리 동기화·Entry Choke 배지·입구 라벨 겹침)을 패치했습니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="rea-layout">
       <div class="rea-main-col">
@@ -1339,6 +1375,14 @@ function formatShortWon(manWon: number): string {
   return `$${usdK.toLocaleString("en-US")}k`;
 }
 
+function formatKrwM(manWon: number, signed = false): string {
+  const millions = manWon / 100;
+  const sign = signed && millions > 0 ? "+" : millions < 0 ? "-" : "";
+  const absVal = Math.abs(millions);
+  const formatted = absVal >= 100 ? Math.round(absVal).toLocaleString("en-US") : absVal.toFixed(1);
+  return `${sign}₩${formatted}M`;
+}
+
 function round(n: number | null | undefined, d = 0): string {
   return typeof n === "number" && Number.isFinite(n) ? n.toFixed(d) : "–";
 }
@@ -1409,7 +1453,7 @@ function buildCrewPlanText(): string {
   return [
     `[Rehearsal Commercial District & Spatial Simulation Action Plan]`,
     `• District / Address: ${state.address} (Daily Foot Traffic: ${dist.dailyFootTraffic.toLocaleString("en-US")} pax/day)`,
-    `• Capital Allocation: Budget ${formatManWon(state.budgetManWon)} → Initial CAPEX ${formatManWon(totalSetup)} (Deposit ₩${dist.depositManWon}M + Fit-out ₩${cat.interiorCostManWon}M)`,
+    `• Capital Allocation: Budget ${formatManWon(state.budgetManWon)} → Initial CAPEX ${formatManWon(totalSetup)} (Deposit ${formatKrwM(dist.depositManWon)} + Fit-out ${formatKrwM(cat.interiorCostManWon)})`,
     `• Selected Category / Layout: ${cat.title} / ${des.name}`,
     `• Key Fixture (${o.koLabel || o.label}): X=${o.x.toFixed(1)}m, Y=${o.y.toFixed(1)}m (${o.w.toFixed(1)}×${o.h.toFixed(1)}m)`,
     `• 10-Min Peak Rehearsal Comparison (Seed #${state.seed}):`,
@@ -1443,6 +1487,19 @@ function initStudio(): void {
   let imageDrag: Point2D | null = null;
   let blueprintSource: HTMLImageElement | HTMLCanvasElement | null = null;
 
+  let isHovering3D = false;
+
+  function syncDefaultThreeInfoCard(): void {
+    const dist = getActiveDistrict();
+    const cat = getActiveCategory();
+    const des = getActiveDesign();
+    $("threeInfoTitle").textContent = `STORE FLOORPLAN INTERNALS · ${dist.name} (${cat.title})`;
+    $("threeInfoSub").textContent =
+      `${des.name} · Left-drag: 360° Orbit · Scroll: Zoom · Shift+Drag: Move Fixture`;
+    $("threeInfoBody").textContent =
+      "Hover over the POS Order Bar, Pickup Bar, Main Display, or Tables on the 3D floorplan to inspect the live 16-slot LED queue buffer and bottleneck telemetry. Press keys (1–6) on the right to trigger 10,000-store scenarios immediately.";
+  }
+
   const threeStage = new ThreeFloorplanStage({
     container: $("threeStageMount"),
     onSelectObject: (id) => {
@@ -1459,19 +1516,28 @@ function initStudio(): void {
     },
     onHoverPart: (info) => {
       if (info) {
+        isHovering3D = true;
         $("threeInfoTitle").textContent = info.title;
         $("threeInfoSub").textContent = info.subtitle;
         $("threeInfoBody").textContent = info.body;
       } else {
-        const dist = getActiveDistrict();
-        const cat = getActiveCategory();
-        $("threeInfoTitle").textContent = `STORE FLOORPLAN INTERNALS · ${dist.name} (${cat.title})`;
-        $("threeInfoSub").textContent =
-          "Left-drag: 360° Orbit · Scroll: Zoom · Drag Furniture: Live Floorplan Edit";
-        $("threeInfoBody").textContent =
-          "Hover over the POS Order Bar, Pickup Bar, Main Display, or Tables on the 3D floorplan to inspect the live 16-slot LED queue buffer and bottleneck telemetry. Press keys (1–6) on the right to trigger 10,000-store scenarios immediately.";
+        isHovering3D = false;
+        syncDefaultThreeInfoCard();
       }
     },
+  });
+
+  // Bind v2 Architecture Modal toggle
+  $("archLabBtn")?.addEventListener("click", () => {
+    $("archLabModal")?.classList.remove("hidden");
+  });
+  $("closeArchLabBtn")?.addEventListener("click", () => {
+    $("archLabModal")?.classList.add("hidden");
+  });
+  $("archLabModal")?.addEventListener("click", (e) => {
+    if (e.target === $("archLabModal")) {
+      $("archLabModal")?.classList.add("hidden");
+    }
   });
 
   let inspectedCell: StoreRunCell | null = null;
@@ -1856,12 +1922,12 @@ function initStudio(): void {
       dist.dailyFootTraffic * unit.trafficFactor
     ).toLocaleString("en-US")} / day`;
     $("evPeakHours").textContent = `Peak: ${dist.peakHours}`;
-    $("evRentInfo").textContent = `Dep ${formatShortWon(activeDeposit)} / Rent ₩${activeRent}M`;
+    $("evRentInfo").textContent = `Dep ${formatShortWon(activeDeposit)} / Rent ${formatKrwM(activeRent)}`;
     $("evAreaInfo").textContent = `Selected Unit: ${activeAreaPy}py (${activeM2}m² · 12×9m Grid)`;
 
     const totalSetup = activeDeposit + cat.interiorCostManWon;
     const reserve = state.budgetManWon - totalSetup;
-    $("evSetupCost").textContent = `${formatManWon(totalSetup)} (Fit-out ₩${cat.interiorCostManWon}M)`;
+    $("evSetupCost").textContent = `${formatManWon(totalSetup)} (Fit-out ${formatKrwM(cat.interiorCostManWon)})`;
     $("budgetRemainBanner").textContent =
       reserve >= 0
         ? `Operating Reserve ${formatManWon(reserve)} Secured`
@@ -1877,10 +1943,8 @@ function initStudio(): void {
     const netProfitManWon =
       monthlyRevManWon - activeRent - laborManWon - cogsManWon;
 
-    $("evMonthlyProfit").textContent = `${
-      netProfitManWon >= 0 ? "+" : ""
-    }₩${netProfitManWon.toLocaleString("en-US")}M / mo`;
-    $("evTargetPersona").textContent = `Est. Rev ₩${monthlyRevManWon.toLocaleString("en-US")}M · Avg Ticket ₩${cat.avgTicketWon.toLocaleString("en-US")}`;
+    $("evMonthlyProfit").textContent = `${formatKrwM(netProfitManWon, true)} / mo`;
+    $("evTargetPersona").textContent = `Est. Rev ${formatKrwM(monthlyRevManWon)} · Avg Ticket ₩${cat.avgTicketWon.toLocaleString("en-US")}`;
 
     $("heroScenarioTotal").textContent = `${cat.survivedCount.toLocaleString("en-US")} / 10,000 Stores Survived`;
     $("activeCategoryHeading").textContent = `${cat.icon} ${cat.title} — 10,000-Store Scenarios & Spatial Rehearsal`;
@@ -1978,6 +2042,9 @@ function initStudio(): void {
       });
 
     $("pgrunStageTitle").textContent = `${dist.name.toUpperCase()} · ${cat.shortName.toUpperCase()} (${activeAreaPy}PY)`;
+    if (!isHovering3D) {
+      syncDefaultThreeInfoCard();
+    }
   }
 
   function clock(t: number): string {
@@ -2114,8 +2181,13 @@ function initStudio(): void {
         ["plan", b],
       ] as const) {
         const blocked = Boolean(r.routeBlocked);
-        $(`${key}Route`).textContent = blocked ? "Route Blocked" : "Flow Clear";
-        $(`${key}Route`).classList.toggle("bad", blocked);
+        const severeChoke = !blocked && ((r.meanWaitSec ?? 0) >= 75 || r.maxQueue >= 15);
+        $(`${key}Route`).textContent = blocked
+          ? "Route Blocked"
+          : severeChoke
+          ? "Entry Choke"
+          : "Flow Clear";
+        $(`${key}Route`).classList.toggle("bad", blocked || severeChoke);
         $(`${key}Wait`).textContent = blocked ? "–" : round(observed(r));
         $(`${key}P90`).textContent = blocked
           ? "Clearance Needed"

@@ -2203,3 +2203,97 @@ button:disabled {
     max-width: none;
   }
 }
+
+/* v2 Executive Architecture Modal (12/23 Joint Study · L1/L2/L3 + Palantir 4 Principles) */
+.rea-arch-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(9, 9, 11, 0.72);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.rea-arch-modal.hidden {
+  display: none;
+}
+.rea-arch-dialog {
+  width: min(860px, 100%);
+  background: #121316;
+  color: #f4f4f5;
+  border: 1px solid #27272a;
+  border-top: 3px solid #ea580c;
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+.rea-arch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #27272a;
+}
+.rea-arch-kicker {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fb923c;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.rea-arch-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fafafa;
+}
+.rea-arch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.rea-arch-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  padding: 13px 14px;
+}
+.rea-arch-card.accent {
+  border-color: rgba(234, 88, 12, 0.6);
+  background: rgba(234, 88, 12, 0.08);
+}
+.rea-arch-tag {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fb923c;
+  background: rgba(234, 88, 12, 0.14);
+  border: 1px solid rgba(234, 88, 12, 0.35);
+  border-radius: 5px;
+  padding: 2px 7px;
+  margin-bottom: 7px;
+}
+.rea-arch-card h3 {
+  margin: 0 0 5px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fafafa;
+}
+.rea-arch-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #a1a1aa;
+}
+@media (max-width: 720px) {
+  .rea-arch-grid {
+    grid-template-columns: 1fr;
+  }
+}

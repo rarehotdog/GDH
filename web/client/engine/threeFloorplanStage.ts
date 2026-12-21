@@ -119,6 +119,9 @@ export class ThreeFloorplanStage {
   private bufferTilesGroup = new THREE.Group();
   private arcsGroup = new THREE.Group();
   private agentsGroup = new THREE.Group();
+  private lightingGroup = new THREE.Group();
+  private pendantLights: THREE.PointLight[] = [];
+  private pendantBulbs: THREE.MeshBasicMaterial[] = [];
 
   private obstacleMeshes = new Map<
     string,
@@ -277,6 +280,7 @@ export class ThreeFloorplanStage {
     this.rootGroup.add(this.obstaclesGroup);
     this.rootGroup.add(this.arcsGroup);
     this.rootGroup.add(this.agentsGroup);
+    this.rootGroup.add(this.lightingGroup);
 
     this.buildArchitecturalBoard();
     this.buildBufferSensorMatrix();
@@ -456,6 +460,96 @@ export class ThreeFloorplanStage {
     rightWall.group.position.set(6.07, 0, 0);
     this.boardGroup.add(rightWall.group);
 
+    // v2 Architectural Upgrade: Recessed LED accent strip along North/East back walls
+    const ledMat = new THREE.MeshBasicMaterial({
+      color: this.theme === "dark" ? 0xfb923c : 0xea580c,
+      transparent: true,
+      opacity: this.theme === "dark" ? 0.78 : 0.45,
+    });
+    const backLed = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.03, 0.03), ledMat);
+    backLed.position.set(0, 1.08, -4.48);
+    this.boardGroup.add(backLed);
+
+    // v2 Architectural Upgrade: Warm terrazzo barista work-zone mat behind counters
+    const zoneMat = new THREE.MeshStandardMaterial({
+      color: this.theme === "dark" ? 0x26282e : 0xece8e1,
+      roughness: 0.9,
+      metalness: 0.02,
+    });
+    const baristaZone = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.012, 2.05), zoneMat);
+    baristaZone.position.set(this.toWorldX(5.2), 0.004, this.toWorldZ(1.05));
+    baristaZone.receiveShadow = true;
+    this.boardGroup.add(baristaZone);
+
+    // v2 Architectural Upgrade: Low street-facing glass curtain wall (West wall, cutaway height so orbit sightline stays clear)
+    const westCurb = this.createBoxWithEdges(0.12, 0.24, 9.0, t.wall, t.edgeMajor, 0.82, 0.04);
+    westCurb.group.position.set(-6.06, 0, 0);
+    this.boardGroup.add(westCurb.group);
+
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: this.theme === "dark" ? 0x38bdf8 : 0xe0f2fe,
+      transparent: true,
+      opacity: this.theme === "dark" ? 0.16 : 0.22,
+      roughness: 0.08,
+      metalness: 0.1,
+      reflectivity: 0.85,
+      depthWrite: false,
+    });
+    const westGlass = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.88, 8.8), glassMat);
+    westGlass.position.set(-6.06, 0.24 + 0.44, 0);
+    this.boardGroup.add(westGlass);
+
+    const mullionMat = new THREE.MeshStandardMaterial({
+      color: t.edgeMajor,
+      roughness: 0.35,
+      metalness: 0.65,
+    });
+    for (let mz = -4.4; mz <= 4.41; mz += 2.2) {
+      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.92, 0.06), mullionMat);
+      mullion.position.set(-6.06, 0.24 + 0.46, mz);
+      this.boardGroup.add(mullion);
+    }
+    const westTransom = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 9.0), mullionMat);
+    westTransom.position.set(-6.06, 1.15, 0);
+    this.boardGroup.add(westTransom);
+
+    // v2 Architectural Upgrade: Minimalist architectural corner planters (North-West & North-East)
+    const addCornerPlanter = (sx: number, sy: number) => {
+      const pg = new THREE.Group();
+      const pot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.19, 0.42, 16),
+        new THREE.MeshStandardMaterial({ color: t.blockBody, roughness: 0.85, metalness: 0.05 })
+      );
+      pot.position.y = 0.21;
+      pot.castShadow = true;
+      const potEdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(pot.geometry, 25),
+        new THREE.LineBasicMaterial({ color: t.edgeMajor, transparent: true, opacity: 0.55 })
+      );
+      potEdge.position.y = 0.21;
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.04, 0.46, 8),
+        new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 })
+      );
+      stem.position.y = 0.56;
+      const foliageMat = new THREE.MeshStandardMaterial({
+        color: this.theme === "dark" ? 0x15803d : 0x4d7c0f,
+        roughness: 0.78,
+        metalness: 0.02,
+      });
+      const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), foliageMat);
+      crown1.position.set(0, 0.92, 0);
+      crown1.castShadow = true;
+      const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), foliageMat);
+      crown2.position.set(0.16, 1.08, -0.08);
+      crown2.castShadow = true;
+      pg.add(pot, potEdge, stem, crown1, crown2);
+      pg.position.set(this.toWorldX(sx), 0, this.toWorldZ(sy));
+      this.boardGroup.add(pg);
+    };
+    addCornerPlanter(0.55, 0.65);
+    addCornerPlanter(11.35, 0.65);
+
     // Floor technical annotation + A* route + heatmap decal plane
     this.floorHudCanvas.width = 1024;
     this.floorHudCanvas.height = 768;
@@ -554,14 +648,28 @@ export class ThreeFloorplanStage {
     this.orderCounterGroup.add(orderBase.group);
 
     const posTower = this.createBoxWithEdges(
-      0.68,
-      0.42,
-      0.42,
+      0.56,
+      0.34,
+      0.26,
       t.blockTop,
       t.edgeMajor
     );
-    posTower.group.position.set(-0.62, 1.05, -0.14);
-    this.orderCounterGroup.add(posTower.group);
+    posTower.group.position.set(-0.62, 1.05, -0.18);
+    // v2 Dual-screen tilted POS display + tap reader
+    const screenGeo = new THREE.BoxGeometry(0.46, 0.30, 0.04);
+    const screenMat = new THREE.MeshStandardMaterial({
+      color: this.theme === "dark" ? 0x0f172a : 0x18181b,
+      roughness: 0.25,
+      metalness: 0.5,
+      emissive: new THREE.Color(0x0ea5e9),
+      emissiveIntensity: 0.22,
+    });
+    const posScreen = new THREE.Mesh(screenGeo, screenMat);
+    posScreen.position.set(-0.62, 1.44, -0.12);
+    posScreen.rotation.x = -0.22;
+    const cardReader = this.createBoxWithEdges(0.18, 0.08, 0.22, t.blockTop, t.edgeMajor);
+    cardReader.group.position.set(-0.14, 1.05, 0.14);
+    this.orderCounterGroup.add(posTower.group, posScreen, cardReader.group);
 
     this.orderTopCanvas.width = 512;
     this.orderTopCanvas.height = 256;
@@ -616,22 +724,53 @@ export class ThreeFloorplanStage {
     this.pickupCounterGroup.add(pickupBase.group);
 
     const machineBody = this.createBoxWithEdges(
-      0.92,
-      0.44,
+      0.94,
+      0.42,
       0.46,
-      t.blockTop,
-      t.edgeMajor
+      this.theme === "dark" ? 0x27272a : 0xe4e4e7,
+      t.edgeMajor,
+      0.35,
+      0.55
     );
     machineBody.group.position.set(-0.68, 1.18, -0.2);
-    const grinderA = this.createBoxWithEdges(
-      0.24,
-      0.52,
-      0.24,
-      t.blockTop,
-      t.edgeMajor
-    );
-    grinderA.group.position.set(0.05, 1.18, -0.22);
-    this.pickupCounterGroup.add(machineBody.group, grinderA.group);
+
+    // v2 Architectural Espresso Machine Details: twin chrome group heads, portafilters, cup rail & mugs
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d8, roughness: 0.2, metalness: 0.85 });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.4, metalness: 0.6 });
+    const cupMat = new THREE.MeshStandardMaterial({ color: 0xfafaf9, roughness: 0.3, metalness: 0.05 });
+    for (const gx of [-0.88, -0.48]) {
+      const grpHead = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.12, 12), chromeMat);
+      grpHead.position.set(gx, 1.42, 0.06);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.18, 8), darkMetalMat);
+      handle.rotation.x = Math.PI / 2.2;
+      handle.position.set(gx, 1.36, 0.16);
+      this.pickupCounterGroup.add(grpHead, handle);
+    }
+    for (const cx of [-0.95, -0.78, -0.60, -0.42]) {
+      const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.08, 10), cupMat);
+      mug.position.set(cx, 1.64, -0.22);
+      this.pickupCounterGroup.add(mug);
+    }
+
+    // Twin Conical Burr Grinders with dark translucent bean hoppers
+    const hopperMat = new THREE.MeshPhysicalMaterial({
+      color: 0x451a03,
+      transparent: true,
+      opacity: 0.68,
+      roughness: 0.15,
+    });
+    for (const grX of [0.02, 0.34]) {
+      const grinder = this.createBoxWithEdges(0.22, 0.36, 0.22, t.blockTop, t.edgeMajor, 0.45, 0.4);
+      grinder.group.position.set(grX, 1.18, -0.22);
+      const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.05, 0.24, 12), hopperMat);
+      hopper.position.set(grX, 1.66, -0.22);
+      this.pickupCounterGroup.add(grinder.group, hopper);
+    }
+
+    // Handoff stainless pickup tray on right side of pickup bar
+    const tray = this.createBoxWithEdges(0.46, 0.03, 0.32, 0xd4d4d8, t.edgeMajor, 0.3, 0.7);
+    tray.group.position.set(0.86, 1.18, 0.12);
+    this.pickupCounterGroup.add(machineBody.group, tray.group);
 
     this.pickupTopCanvas.width = 512;
     this.pickupTopCanvas.height = 256;
@@ -713,6 +852,34 @@ export class ThreeFloorplanStage {
     );
     this.exitGroup.add(extPad.group);
     this.stationsGroup.add(this.exitGroup);
+
+    // 5. v2 Architectural Suspended Pendant Lamps over Order & Pickup Bar
+    this.lightingGroup.clear();
+    this.pendantLights = [];
+    this.pendantBulbs = [];
+    const cordMat = new THREE.MeshBasicMaterial({ color: t.edgeMajor });
+    const shadeMat = new THREE.MeshStandardMaterial({
+      color: this.theme === "dark" ? 0x27272a : 0x3f3f46,
+      roughness: 0.35,
+      metalness: 0.7,
+    });
+    for (const px of [3.2, 5.2, 7.2]) {
+      const pg = new THREE.Group();
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.75, 6), cordMat);
+      cord.position.y = 2.68;
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.18, 16, 1, true), shadeMat);
+      shade.position.y = 2.26;
+      const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfdba74 });
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), bulbMat);
+      bulb.position.y = 2.18;
+      const pt = new THREE.PointLight(0xffedd5, this.theme === "dark" ? 2.2 : 0.9, 5.5, 1.8);
+      pt.position.y = 2.05;
+      pg.add(cord, shade, bulb, pt);
+      pg.position.set(this.toWorldX(px), 0, this.toWorldZ(1.1));
+      this.lightingGroup.add(pg);
+      this.pendantLights.push(pt);
+      this.pendantBulbs.push(bulbMat);
+    }
   }
 
   private buildAgentPool(count: number): void {
@@ -1137,7 +1304,9 @@ export class ThreeFloorplanStage {
       ctx.setLineDash([]);
 
       const midX = (entPx + dPx) * 0.5;
-      const midY = (entPy - 18 + dPy + 10) * 0.5;
+      // v2 Fix: Keep entrance-display gap badge well clear of the 3D white doorway pillars
+      const rawMidY = (entPy - 18 + dPy + 10) * 0.5;
+      const midY = Math.min(entPy - 92, Math.max(dPy + 34, rawMidY));
       const badgeText = payload.result.routeBlocked
         ? `ROUTE BLOCKED · ENTRANCE GAP ${clearanceM.toFixed(2)}m`
         : `ENTRANCE-DISPLAY GAP ${clearanceM.toFixed(2)}m [geometric]`;
@@ -1389,6 +1558,13 @@ export class ThreeFloorplanStage {
       this.toWorldZ(sc.exit.y)
     );
 
+    // Sync pendant architectural lighting with payload.showLighting
+    const pInt = payload.showLighting ? (this.theme === "dark" ? 2.4 : 0.95) : 0;
+    this.pendantLights.forEach((l) => { l.intensity = pInt; });
+    this.pendantBulbs.forEach((m) => {
+      m.color.setHex(payload.showLighting ? 0xfdba74 : 0x52525b);
+    });
+
     const frame = sample(payload.result, payload.currentTimeSec);
     const hudTick = Math.floor(payload.currentTimeSec * 2);
     if (hudTick !== this.lastHudTick) {
@@ -1526,6 +1702,41 @@ export class ThreeFloorplanStage {
         );
         frontPlane.position.set(0, blockH * 0.5, obs.h * 0.5 + 0.005);
         group.add(frontPlane);
+
+        // v2 Architectural Fixture Props: Glass Showcase Hood on Display Island & Ceramic Cups on Cafe Tables
+        if (isPrimary) {
+          const hoodW = Math.max(0.6, obs.w * 0.44);
+          const hoodD = Math.max(0.32, obs.h * 0.46);
+          const hoodGeo = new THREE.BoxGeometry(hoodW, 0.28, hoodD);
+          const hoodMat = new THREE.MeshPhysicalMaterial({
+            color: this.theme === "dark" ? 0x93c5fd : 0xffffff,
+            transparent: true,
+            opacity: this.theme === "dark" ? 0.2 : 0.34,
+            roughness: 0.08,
+            metalness: 0.05,
+            depthWrite: false,
+          });
+          const hood = new THREE.Mesh(hoodGeo, hoodMat);
+          hood.position.set(obs.w * 0.24, blockH + 0.145, -obs.h * 0.18);
+          const hoodEdge = new THREE.LineSegments(
+            new THREE.EdgesGeometry(hoodGeo, 15),
+            new THREE.LineBasicMaterial({ color: t.edgeMajor, transparent: true, opacity: 0.65 })
+          );
+          hoodEdge.position.copy(hood.position);
+          group.add(hood, hoodEdge);
+        } else if (obs.movable) {
+          const cup = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.055, 0.045, 0.09, 10),
+            new THREE.MeshStandardMaterial({ color: 0xfafaf9, roughness: 0.35 })
+          );
+          cup.position.set(obs.w * 0.26, blockH + 0.048, -obs.h * 0.2);
+          const saucer = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.095, 0.085, 0.018, 12),
+            new THREE.MeshStandardMaterial({ color: this.accentColor, roughness: 0.45 })
+          );
+          saucer.position.set(obs.w * 0.26, blockH + 0.012, -obs.h * 0.2);
+          group.add(cup, saucer);
+        }
 
         group.position.set(
           this.toWorldX(centerX),
